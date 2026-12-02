@@ -75,37 +75,8 @@ The first API start seeds that user and three tasks. Override the demo values wi
 
 Task JSON uses `title`, `description`, `status` (`Todo`, `InProgress`, or `Done`), and `dueDate` (ISO 8601 or `null`). Registration requires a valid email, a display name, and a password of 10–128 characters containing letters and digits. Titles are limited to 120 characters and descriptions to 2,000. Missing and non-owned task IDs both return 404.
 
-## Tests
+## Run Unit Tests
 
 ```powershell
 dotnet test TaskFlow.slnx
 ```
-
-The suite exercises title/description validation, user scoping, protected updates, and missing-task deletes. The application layer uses repository interfaces, so its tests do not need a database. API authorization and persistence are also intended to be exercised manually through Swagger or the UI using two accounts.
-
-## GenAI prompt and review notes
-
-### Prompt used
-
-> Build a .NET 10 task management application using clean architecture. Use ASP.NET Core Web API, EF Core with SQLite, a React frontend, and xUnit. Tasks have title, description, status, due date, and owner. Add registration/login with hashed passwords and JWT bearer auth. Ensure every task read/write is scoped to the authenticated owner. Validate input, use appropriate status codes, seed a demo account and tasks, document local setup, and include tests. Keep domain/application independent of infrastructure and API frameworks. Do not store plaintext passwords or secrets in source.
-
-### Representative generated-code sample
-
-```csharp
-public async Task<TaskItem?> GetAsync(Guid id, string userId, CancellationToken ct) =>
-    await repository.FindForUserAsync(id, userId, ct);
-```
-
-The owner ID is part of the repository contract and lookup itself, rather than a controller-only check. This helps make cross-account access harder to introduce accidentally.
-
-### Validation and improvements
-
-The initial scaffold was reviewed against the assessment requirements and manually refined to add owner-scoped repository queries, domain-level input rules, unique normalized emails, BCrypt password hashing, JWT signature/issuer/audience/lifetime checks, cancellation tokens, and safe 404 behavior for both absent and non-owned tasks. Tests were added around task invariants and service scoping. Before submission, run the documented build, test, and frontend build commands, then manually verify registration, login, CRUD, and cross-user isolation. The AI-produced source should be treated as a draft; reviewers should inspect security-sensitive code and runtime behavior rather than rely on generated output.
-
-## Presentation outline
-
-1. Explain the user story and the ownership rule.
-2. Walk through Domain → Application → Infrastructure → API, then show the React client.
-3. Demo the seeded sign-in, task create/edit/complete/delete, and a second account with a separate task list.
-4. Show tests and explain input limits, password hashing, token validation, and 404 handling for non-owned IDs.
-5. Discuss SQLite/migrations and secret management as the first production hardening steps.
