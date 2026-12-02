@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+src/TaskFlow.Api/taskflow.db*
+.env
+.env.*
+!.env.example
+TestResults/
+work/
